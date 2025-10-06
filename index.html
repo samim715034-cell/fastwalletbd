@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastWallet - SPA</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #0a0a0a; color: #f5c542; font-family: 'Poppins', sans-serif; }
+    .gold-gradient { background: linear-gradient(90deg, #d4af37, #f5c542); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="flex justify-between items-center px-8 py-4 bg-black bg-opacity-80">
+    <h1 class="text-2xl font-bold gold-gradient">FastWallet</h1>
+    <ul class="flex space-x-6 text-sm">
+      <li><button onclick="showSection('home')" class="hover:text-white">Home</button></li>
+      <li><button onclick="showSection('login')" class="hover:text-white">Login</button></li>
+      <li><button onclick="showSection('signup')" class="hover:text-white">Signup</button></li>
+      <li><button onclick="showSection('dashboard')" class="hover:text-white">Dashboard</button></li>
+    </ul>
+  </nav>  <!-- Home Section -->  <section id="home" class="text-center py-24 px-4">
+    <h2 class="text-5xl font-extrabold gold-gradient mb-4">Send Money Fast, Safe & Secure</h2>
+    <p class="text-gray-300 text-lg mb-8">Manage your balance, send and receive payments instantly with FastWallet.</p>
+    <button onclick="showSection('signup')" class="bg-yellow-500 text-black font-semibold px-6 py-3 rounded-full hover:bg-yellow-400">Get Started</button>
+  </section>  <!-- Signup Section -->  <section id="signup" class="hidden text-center py-16">
+    <h2 class="text-3xl font-bold gold-gradient mb-6">Create an Account</h2>
+    <input id="signupName" type="text" placeholder="Full Name" class="p-3 rounded mb-4 w-64 text-black"/><br>
+    <input id="signupEmail" type="email" placeholder="Email" class="p-3 rounded mb-4 w-64 text-black"/><br>
+    <input id="signupPass" type="password" placeholder="Password" class="p-3 rounded mb-4 w-64 text-black"/><br>
+    <button onclick="signup()" class="bg-yellow-500 text-black font-semibold px-6 py-2 rounded hover:bg-yellow-400">Sign Up</button>
+  </section>  <!-- Login Section -->  <section id="login" class="hidden text-center py-16">
+    <h2 class="text-3xl font-bold gold-gradient mb-6">Login to FastWallet</h2>
+    <input id="loginEmail" type="email" placeholder="Email" class="p-3 rounded mb-4 w-64 text-black"/><br>
+    <input id="loginPass" type="password" placeholder="Password" class="p-3 rounded mb-4 w-64 text-black"/><br>
+    <button onclick="login()" class="bg-yellow-500 text-black font-semibold px-6 py-2 rounded hover:bg-yellow-400">Login</button>
+  </section>  <!-- Dashboard Section -->  <section id="dashboard" class="hidden text-center py-16">
+    <h2 class="text-4xl font-bold gold-gradient mb-4">Welcome, <span id="userName"></span>!</h2>
+    <p class="text-gray-300 mb-4">Balance: <span id="balance">৳0</span></p><div class="my-4">
+  <input id="amount" type="number" placeholder="Amount" class="p-2 rounded text-black w-40"/>
+  <button onclick="sendMoney()" class="bg-yellow-500 text-black px-4 py-2 rounded hover:bg-yellow-400">Send Money</button>
+</div>
+
+<h3 class="text-xl font-bold mt-6 gold-gradient">Transaction History</h3>
+<ul id="history" class="text-gray-300 text-sm mt-4 max-w-md mx-auto text-left"></ul>
+
+  </section>  <footer class="text-center py-6 border-t border-gray-800 text-gray-500 text-sm">
+    © 2025 FastWallet. All Rights Reserved.
+  </footer>  <script>
+    function showSection(id) {
+      document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function signup() {
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const pass = document.getElementById('signupPass').value;
+      if(name && email && pass){
+        localStorage.setItem('fastwalletUser', JSON.stringify({ name, email, pass, balance: 1000, history: [] }));
+        alert('Account created successfully!');
+        showSection('login');
+      } else alert('Please fill all fields');
+    }
+
+    function login() {
+      const email = document.getElementById('loginEmail').value;
+      const pass = document.getElementById('loginPass').value;
+      const user = JSON.parse(localStorage.getItem('fastwalletUser'));
+      if(user && user.email === email && user.pass === pass){
+        localStorage.setItem('loggedIn', 'true');
+        showDashboard();
+      } else alert('Invalid credentials');
+    }
+
+    function showDashboard() {
+      const user = JSON.parse(localStorage.getItem('fastwalletUser'));
+      document.getElementById('userName').innerText = user.name;
+      document.getElementById('balance').innerText = '৳' + user.balance;
+      const historyList = document.getElementById('history');
+      historyList.innerHTML = user.history.map(h => `<li>${h}</li>`).join('');
+      showSection('dashboard');
+    }
+
+    function sendMoney() {
+      const amount = parseFloat(document.getElementById('amount').value);
+      const user = JSON.parse(localStorage.getItem('fastwalletUser'));
+      if(amount > 0 && amount <= user.balance){
+        user.balance -= amount;
+        user.history.unshift(`Sent ৳${amount} on ${new Date().toLocaleString()}`);
+        localStorage.setItem('fastwalletUser', JSON.stringify(user));
+        showDashboard();
+      } else alert('Invalid or Insufficient Amount');
+    }
+
+    if(localStorage.getItem('loggedIn') === 'true') showDashboard();
+  </script></body>
+</html>
